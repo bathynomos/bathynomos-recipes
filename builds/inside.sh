@@ -115,7 +115,7 @@ shared_libraries() {
     for name in "$@"; do install -D "$prefix/lib/$name" "$output/lib/$name"; done
 }
 
-# The libraries that Hearth promises to every program (ADR 0041). A program brings the rest.
+# The libraries that BathynomOS promises to every program (ADR 0041). A program brings the rest.
 check_needed() {
     local file needed
     find "$output" -type f -perm /111 | while read -r file; do

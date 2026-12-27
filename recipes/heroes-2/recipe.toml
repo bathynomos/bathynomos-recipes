@@ -6,14 +6,14 @@ title = "Heroes of Might and Magic II"
 version = "1.1.18"
 network = false
 licence = "GPL-3.0-or-later AND CC-BY-SA-4.0 AND LicenseRef-GeneralUser-GS"
-sources = "https://github.com/hearth-console/hearth-recipes/releases/tag/heroes-2-1.1.18-2"
+sources = "https://github.com/bathynomos/bathynomos-recipes/releases/tag/heroes-2-1.1.18-2"
 build = "modified"
 builder = "Community recipes"
 
-exec = ["{program}/hearth-start", "{language}"]
+exec = ["{program}/bathynomos-start", "{language}"]
 
 [[download]]
-url = "https://github.com/hearth-console/hearth-recipes/releases/download/heroes-2-1.1.18-2/heroes-2.tar.zst"
+url = "https://github.com/bathynomos/bathynomos-recipes/releases/download/heroes-2-1.1.18-2/heroes-2.tar.zst"
 size = 10648924
 sha256 = "12296c3ed3fa366a47d601f785ee92c0df880e4e04f19fde44cd3563681136ab"
 kind = "tar"
@@ -25,5 +25,5 @@ label = { en = "The folder of your copy of Heroes of Might and Magic II, with HE
 folder_with = "HEROES2.EXE"
 
 [prepare]
-exec = ["{program}/hearth-prepare", "{file:original}"]
+exec = ["{program}/bathynomos-prepare", "{file:original}"]
 space = 1000000

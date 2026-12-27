@@ -1,6 +1,6 @@
 # shellcheck shell=bash disable=SC2154
 # ScummVM, for the games of recipes/ that need it: its project publishes
-# packages for distributions, which count on libraries that Hearth lacks.
+# packages for distributions, which count on libraries that BathynomOS lacks.
 
 install_tools wayland wayland-protocols libxkbcommon mesa libglvnd pipewire nasm
 
@@ -31,9 +31,9 @@ fetch scummvm https://downloads.scummvm.org/frs/scummvm/2026.4.0/scummvm-2026.4.
 patch --strip=1 --input=/builds/scummvm/patches/0001-name-a-save-without-a-keyboard.patch
 licences scummvm COPYING COPYRIGHT LICENSES/*
 cp /builds/scummvm/beneath-a-steel-sky.txt "$output/licences"
-# The program finds its data where Hearth puts it.
+# The program finds its data where BathynomOS puts it.
 PATH=$prefix/bin:$PATH CPPFLAGS=-I$prefix/include LDFLAGS="$LDFLAGS -L$prefix/lib" ./configure \
-    --prefix=/run/hearth/program --datadir=/run/hearth/program/data \
+    --prefix=/run/bathynomos/program --datadir=/run/bathynomos/program/data \
     --enable-release --disable-debug --disable-all-engines --enable-engine=sky,queen --disable-detection-full \
     --disable-cloud --disable-libcurl --disable-sdlnet --disable-enet --disable-tts --disable-updates \
     --disable-eventrecorder --disable-system-dialogs --disable-taskbar --disable-alsa --disable-seq-midi \

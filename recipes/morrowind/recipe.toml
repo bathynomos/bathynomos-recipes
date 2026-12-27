@@ -62,7 +62,7 @@ label = { en = "The folder of your copy of Morrowind, with Morrowind.ini", fr = 
 folder_with = "Morrowind.ini"
 
 [prepare]
-exec = ["{program}/hearth-prepare", "{file:original}"]
+exec = ["{program}/bathynomos-prepare", "{file:original}"]
 space = 10000000
 
 [environment]

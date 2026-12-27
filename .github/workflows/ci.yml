@@ -54,15 +54,15 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
-          path: ~/.cache/hearth-recipe
-          key: hearth-recipe-${{ hashFiles('tools/hearth-recipe') }}
-      - run: tools/hearth-recipe check recipes/*
+          path: ~/.cache/bathynomos-recipe
+          key: bathynomos-recipe-${{ hashFiles('tools/bathynomos-recipe') }}
+      - run: tools/bathynomos-recipe check recipes/*
       - run: sudo apt-get update && sudo apt-get install --yes libarchive-tools
       - run: python3 -m unittest discover tools
       - name: Shell scripts of the recipes
         run: grep --recursive --files-with-matches --extended-regexp '^#!.*sh$' recipes | xargs --no-run-if-empty shellcheck
       - name: Scripts of the builds and the tools
-        run: shellcheck builds/*.sh builds/*/build.sh tools/hearth-recipe
+        run: shellcheck builds/*.sh builds/*/build.sh tools/bathynomos-recipe
 
   # A project can replace or remove a file it published.
   verify:
@@ -76,8 +76,8 @@ jobs:
           fetch-depth: 0
       - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
-          path: ~/.cache/hearth-recipe
-          key: hearth-recipe-${{ hashFiles('tools/hearth-recipe') }}
+          path: ~/.cache/bathynomos-recipe
+          key: bathynomos-recipe-${{ hashFiles('tools/bathynomos-recipe') }}
       - run: sudo apt-get update && sudo apt-get install --yes libarchive-tools squashfs-tools
       - name: Download and lay out the recipes that changed, or all of them
         env:
