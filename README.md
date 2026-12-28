@@ -2,7 +2,7 @@
 
 # BathynomOS Recipes
 
-**Free games, rebuilt engines and apps, installed on [BathynomOS](https://github.com/bathynomos/bathynomos) by the community.**
+**Free games, rebuilt engines and apps for [BathynomOS](https://github.com/bathynomos/bathynomos), from the community.**
 
 [Recipes](#recipes) · [What belongs here](CONTRIBUTING.md#what-belongs-here) · [Contributing](CONTRIBUTING.md)
 
