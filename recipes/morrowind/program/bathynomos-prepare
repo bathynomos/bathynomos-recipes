@@ -5,7 +5,7 @@ copy=$1
 cfg=$HOME/.config/openmw/openmw.cfg
 mkdir -p "${cfg%/*}"
 : > "$cfg"
-/run/hearth/program/openmw-iniimporter --ini "$copy/Morrowind.ini" --cfg "$cfg"
+/run/bathynomos/program/openmw-iniimporter --ini "$copy/Morrowind.ini" --cfg "$cfg"
 printf 'data="%s/Data Files"\n' "$copy" >> "$cfg"
 for addon in Morrowind Tribunal Bloodmoon; do
     if [ -f "$copy/Data Files/$addon.esm" ]; then

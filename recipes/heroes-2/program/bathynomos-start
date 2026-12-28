@@ -8,4 +8,4 @@ else
     mkdir -p "${settings%/*}"
     printf 'fullscreen = on\nfirst time game run = off\nlang = %s\n' "$1" > "$settings"
 fi
-exec /run/hearth/program/fheroes2
+exec /run/bathynomos/program/fheroes2

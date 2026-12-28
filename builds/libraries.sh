@@ -1,5 +1,5 @@
 # shellcheck shell=bash disable=SC2154
-# The libraries that several programs use, built for Hearth's sandbox: Wayland
+# The libraries that several programs use, built for BathynomOS's sandbox: Wayland
 # and PipeWire only, and controllers read from /dev/input without udev.
 
 sdl2() {

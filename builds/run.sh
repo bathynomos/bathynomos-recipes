@@ -4,7 +4,7 @@
 #     builds/run.sh heroes-2
 #
 # The tools and the headers come from the Arch Linux Archive at one date, the
-# one of Hearth's image, so that the C library is never newer than Hearth's.
+# one of BathynomOS's image, so that the C library is never newer than BathynomOS's.
 # DOCKER_OPTIONS adds options to docker, for a machine behind a proxy.
 set -eu
 
@@ -20,7 +20,7 @@ exec docker run --rm ${DOCKER_OPTIONS:-} \
     --volume "$repository/builds:/builds:ro" \
     --volume "$repository/LICENSE:/LICENSE:ro" \
     --volume "$repository/dist:/dist" \
-    --volume hearth-recipes-sources:/sources \
-    --volume hearth-recipes-packages:/var/cache/pacman/pkg \
+    --volume bathynomos-recipes-sources:/sources \
+    --volume bathynomos-recipes-packages:/var/cache/pacman/pkg \
     --env SNAPSHOT="$snapshot" \
     "$image" bash /builds/inside.sh "$1"

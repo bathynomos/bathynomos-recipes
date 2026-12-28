@@ -1,9 +1,9 @@
 # shellcheck shell=bash disable=SC2154
-# Moonlight: its own build for Linux is made without Wayland, the only display of Hearth.
+# Moonlight: its own build for Linux is made without Wayland, the only display of BathynomOS.
 
 install_tools wayland wayland-protocols libxkbcommon mesa libglvnd libva libdrm pipewire fontconfig freetype2 meson nasm perl python diffutils gperf
 
-# Hearth has the C++ library too, and the libraries of Qt must share one. They
+# BathynomOS has the C++ library too, and the libraries of Qt must share one. They
 # ask for libGLX, which is for X11, without using it.
 export LDFLAGS=-Wl,--as-needed
 

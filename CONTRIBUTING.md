@@ -2,7 +2,7 @@
 
 ## What belongs here
 
-A program that is mature, that its project publishes, and that can be used with a controller alone, from its first start to its end. Official builds come first. A build of our own is for a program whose official one cannot work on Hearth.
+A program that is mature, that its project publishes, and that can be used with a controller alone, from its first start to its end. Official builds come first. A build of our own is for a program whose official one cannot work on BathynomOS.
 
 **Accepted**: code written independently of the original game, or released by those who hold its rights.
 
@@ -21,11 +21,11 @@ A program that is mature, that its project publishes, and that can be used with 
 
 ## Contested recipes
 
-Whoever holds rights to something a recipe points to can [open an issue](https://github.com/hearth-console/hearth-recipes/issues/new?template=contest.md). The recipe is taken out first and discussed after. The owner of this repository answers for what it lists.
+Whoever holds rights to something a recipe points to can [open an issue](https://github.com/bathynomos/bathynomos-recipes/issues/new?template=contest.md). The recipe is taken out first and discussed after. The owner of this repository answers for what it lists.
 
 ## Write a recipe
 
-The format is described [by Hearth](https://github.com/hearth-console/hearth/blob/main/protocols/recipe.md), whose own tool checks it. A recipe is a directory of `recipes/`, named by its `id`:
+The format is described [by BathynomOS](https://github.com/bathynomos/bathynomos/blob/main/protocols/recipe.md), whose own tool checks it. A recipe is a directory of `recipes/`, named by its `id`:
 
 ```
 recipes/example-quest/
@@ -37,7 +37,7 @@ recipes/example-quest/
 - Every download names one version. An address whose file changes is refused.
 - The game must open full screen, without a launcher, a question about the network or a name to type.
 - A download that the project does not publish says who does, with its licence and its sources.
-- The `builder` of our own builds is `Community recipes`. Hearth keeps its name, and the ids that start with `hearth-`, for its own apps.
+- The `builder` of our own builds is `Community recipes`. BathynomOS keeps its name, and the ids that start with `bathynomos-`, for its own apps.
 - A line of the recipe whose reason cannot be guessed has a comment that gives it.
 - Raise `revision` with each change to a published recipe.
 
@@ -50,15 +50,15 @@ builds/run.sh <program>           # needs docker; writes dist/<program>.tar.zst 
 ```
 
 - `NOTICE.md` names the version, and says what differs from the original and which licences apply.
-- Every source is pinned by its SHA-256, and the tools by a date of the Arch Linux Archive, the one of Hearth's image. Two builds of the same commit give the same bytes.
-- What a program needs and Hearth's image lacks is built with it. What has no clear licence, or comes from a game, is left out of the program and of the sources published with it.
+- Every source is pinned by its SHA-256, and the tools by a date of the Arch Linux Archive, the one of BathynomOS's image. Two builds of the same commit give the same bytes.
+- What a program needs and BathynomOS's image lacks is built with it. What has no clear licence, or comes from a game, is left out of the program and of the sources published with it.
 - `version` holds the version of the program and the number of the build, as in `1.1.18-1`. Once the change is merged, a new `version` publishes the release `<program>-<version>`, with the program and the exact sources of all it holds. A change without one publishes nothing. If a build fails there, raise its number in the change that repairs it. The recipe comes after, in a pull request of its own.
 
 ## Check it
 
 ```sh
-tools/hearth-recipe check recipes/<id>               # the recipe, as the console reads it; needs Rust
-tools/hearth-recipe pack --output dist recipes/<id>  # writes the .hearth-recipe archive
+tools/bathynomos-recipe check recipes/<id>               # the recipe, as the console reads it; needs Rust
+tools/bathynomos-recipe pack --output dist recipes/<id>  # writes the .bathynomos-recipe archive
 tools/downloads.py <id>                              # downloads everything; needs bsdtar and unsquashfs
 python3 -m unittest discover tools
 reuse lint

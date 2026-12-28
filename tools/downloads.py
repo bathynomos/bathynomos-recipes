@@ -3,7 +3,7 @@
 
     downloads.py [ID...]
 
-A recipe that tools/hearth-recipe refuses is not downloaded.
+A recipe that tools/bathynomos-recipe refuses is not downloaded.
 """
 
 import argparse
@@ -43,7 +43,7 @@ class HttpsOnly(HTTPRedirectHandler):
 
 def fetch(download, target):
     digest, size = hashlib.sha256(), 0
-    request = Request(download["url"], headers={"User-Agent": "hearth-recipes"})
+    request = Request(download["url"], headers={"User-Agent": "bathynomos-recipes"})
     with build_opener(HttpsOnly).open(request, timeout=60) as response, target.open("wb") as file:
         while block := response.read(1 << 20):
             size += len(block)
@@ -96,7 +96,7 @@ def unpack(download, archive, target):
 
 
 def check_unpacked(unpacked):
-    """Refuses what Hearth refuses: links that leave the directory, and anything that is not a file or a directory."""
+    """Refuses what BathynomOS refuses: links that leave the directory, and anything that is not a file or a directory."""
     for path in content(unpacked):
         name = path.relative_to(unpacked)
         if path.is_symlink():
@@ -152,9 +152,9 @@ def main():
 
     directories = [RECIPES / one for one in arguments.id] or sorted(RECIPES.iterdir())
     failed = False
-    with tempfile.TemporaryDirectory(prefix="hearth-recipes-") as downloads:
+    with tempfile.TemporaryDirectory(prefix="bathynomos-recipes-") as downloads:
         for directory in directories:
-            if subprocess.run([TOOLS / "hearth-recipe", "check", directory], stdout=subprocess.DEVNULL).returncode != 0:
+            if subprocess.run([TOOLS / "bathynomos-recipe", "check", directory], stdout=subprocess.DEVNULL).returncode != 0:
                 failed = True
                 continue
             try:

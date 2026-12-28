@@ -1,0 +1,13 @@
+#!/bin/sh
+# Runs BathynomOS's own tool for recipes, so that this repository accepts what the console reads.
+# It is built once from the commit of BathynomOS named here.
+set -eu
+
+revision=ec29c98fbfd29f1326d5a9f459b867e7c0e6873b
+
+root=${XDG_CACHE_HOME:-$HOME/.cache}/bathynomos-recipe/$revision
+if [ ! -x "$root/bin/bathynomos-recipe" ]; then
+    cargo install --locked --git https://github.com/bathynomos/bathynomos --rev "$revision" --root "$root" \
+        bathynomos-recipe-tool
+fi
+exec "$root/bin/bathynomos-recipe" "$@"

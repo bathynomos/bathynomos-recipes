@@ -1,6 +1,6 @@
-name: Hearth's main
+name: BathynomOS's main
 
-# The recipes are checked with the pinned commit of Hearth in CI, and here with today's.
+# The recipes are checked with the pinned commit of BathynomOS in CI, and here with today's.
 on:
   schedule:
     - cron: "47 0 * * *"
@@ -9,7 +9,7 @@ on:
 permissions: {}
 
 concurrency:
-  group: hearth-main
+  group: bathynomos-main
 
 jobs:
   check:
@@ -23,9 +23,9 @@ jobs:
         with:
           persist-credentials: false
       - run: >-
-          cargo install --locked --git https://github.com/hearth-console/hearth --branch main
-          --root "$RUNNER_TEMP/hearth" hearth-recipe-tool
-      - run: '"$RUNNER_TEMP/hearth/bin/hearth-recipe" check recipes/*'
+          cargo install --locked --git https://github.com/bathynomos/bathynomos --branch main
+          --root "$RUNNER_TEMP/bathynomos" bathynomos-recipe-tool
+      - run: '"$RUNNER_TEMP/bathynomos/bin/bathynomos-recipe" check recipes/*'
 
   report:
     name: Report it
@@ -38,7 +38,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
-      TITLE: Hearth's main no longer accepts these recipes
+      TITLE: BathynomOS's main no longer accepts these recipes
       RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
       - name: Find the open issue
@@ -49,7 +49,7 @@ jobs:
       - name: Open an issue, or add to the open one
         if: ${{ needs.check.result != 'success' }}
         run: |
-          body="$RUN fails. If Hearth changed something used here, adapt to it and move the pinned commit. If the run itself broke, run it again."
+          body="$RUN fails. If BathynomOS changed something used here, adapt to it and move the pinned commit. If the run itself broke, run it again."
           if [ -n "$ISSUE" ]; then
             gh issue comment "$ISSUE" --body "$body"
           else
