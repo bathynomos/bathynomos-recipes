@@ -1,6 +1,6 @@
 format = 1
 id = "doom"
-revision = 4
+revision = 5
 type = "game"
 title = "Doom"
 version = "16.0.0"

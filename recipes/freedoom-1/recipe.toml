@@ -1,6 +1,6 @@
 format = 1
 id = "freedoom-1"
-revision = 4
+revision = 5
 type = "game"
 title = "Freedoom: Phase 1"
 version = "0.13.0"

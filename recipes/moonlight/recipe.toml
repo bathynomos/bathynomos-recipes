@@ -1,6 +1,6 @@
 format = 1
 id = "moonlight"
-revision = 3
+revision = 4
 type = "app"
 title = "Moonlight"
 version = "6.2.0"
