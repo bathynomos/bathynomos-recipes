@@ -1,12 +1,12 @@
 format = 1
 id = "beneath-a-steel-sky"
-revision = 4
+revision = 5
 type = "game"
 title = "Beneath a Steel Sky"
 version = "1.2"
 network = false
 licence = "GPL-3.0-or-later AND LGPL-2.1-or-later AND OFL-1.1 AND BSD-3-Clause AND LicenseRef-Beneath-a-Steel-Sky"
-sources = "https://github.com/bathynomos/bathynomos-recipes/releases/tag/scummvm-2026.4.0-2"
+sources = "https://github.com/bathynomos/bathynomos-recipes/releases/tag/scummvm-2026.4.0-3"
 build = "modified"
 builder = "Community recipes"
 
@@ -16,9 +16,9 @@ builder = "Community recipes"
 exec = ["{program}/scummvm", "--fullscreen", "--extrapath={program}/game", "--language={language}", "sky"]
 
 [[download]]
-url = "https://github.com/bathynomos/bathynomos-recipes/releases/download/scummvm-2026.4.0-2/scummvm.tar.zst"
-size = 13687232
-sha256 = "f743b3c48542e8f86d8dd85c636eb6b539f43b440f81f4a1d0a8a5b675382c10"
+url = "https://github.com/bathynomos/bathynomos-recipes/releases/download/scummvm-2026.4.0-3/scummvm.tar.zst"
+size = 13686878
+sha256 = "2473792740aa12294a4776ff3ab767d82a9d521d7aa4648bbb7121e0ce4a60f8"
 kind = "tar"
 unpacked = 60000000
 
