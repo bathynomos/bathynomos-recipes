@@ -20,6 +20,7 @@ The next ones were started from the recipe, then played with the controller, wit
 | `beneath-a-steel-sky` | The introduction, the first room, a save made and loaded, in French | The other languages |
 | `flight-of-the-amazon-queen` | The introduction, the first rooms, a save made and loaded | A whole chapter |
 | `moonlight` | From a first start, with Sunshine on the same machine: the computer found by its announcement, paired with the code shown, a stream shown and closed, the settings, quitting | A computer elsewhere on the network; the sound of a stream; decoding by a graphics card |
+| `portablemc` | In parts, on 2026-12-31: the code to sign in, asked from Microsoft; the game's own demo, started by the screens with an expired session, without a network and with one that answers nothing; its menus, walking and the pause menu, in French | A sign-in up to its end, and so the full game; loading a world; playing with others; the sound; the whole recipe in one go |
 
 Not tried for any of them: a graphics card, the frame rate, a real controller, and BathynomOS itself. The sound and French were not tried either for the first three.
 
@@ -31,3 +32,4 @@ Not tried for any of them: a graphics card, the frame rate, a real controller, a
 - **Doom, Doom II and Freedoom** have menus in English only, whatever the console's language.
 - **Beneath a Steel Sky** has French texts and English voices. It and **Flight of the Amazon Queen**, in English only, are played with a pointer that the left stick moves.
 - **Moonlight** finds the computers of the local network by itself. Adding one by its address, or renaming it, needs BathynomOS's on-screen keyboard, which was not tried. A stream is closed with Start, Back, LB and RB held together. It asks for 1080p at 60 frames per second until its settings say otherwise, and does not play in HDR. It does not start until BathynomOS's image has the VA-API library, which was added by hand for the trial.
+- **PortableMC, a launcher for Minecraft** needs the Internet for its first start, to sign in and to download about 600 MB for each player. Then it plays offline. Its version is the one of the recipe, which the controller support follows. A crash of its Java is not reported as one: PortableMC gives it the status of a normal end.
