@@ -5,7 +5,7 @@
 //     minecraft-start GAME-VERSION LANGUAGE [ARGUMENT OF PORTABLEMC...]
 //
 // LANGUAGE is one of the game, such as fr_fr. PortableMC is beside this program.
-// An account that Microsoft confirmed on this console plays without a network.
+// Once the game was launched, an account that Microsoft confirmed plays without a network.
 // PMC_MAIN_DIR, PMC_MC_DIR and PMC_MSA_DB_FILE, of PortableMC, have to be set.
 
 #define _XOPEN_SOURCE 700
