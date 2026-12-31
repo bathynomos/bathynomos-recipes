@@ -2,7 +2,7 @@
 // game and runs it. This program shows on the television what PortableMC says,
 // and is used with a controller alone.
 //
-//     minecraft-start GAME-VERSION LANGUAGE [ARGUMENT OF PORTABLEMC...]
+//     portablemc-screens GAME-VERSION LANGUAGE [ARGUMENT OF PORTABLEMC...]
 //
 // LANGUAGE is one of the game, such as fr_fr. PortableMC is beside this program.
 // Once the game was launched, an account that Microsoft confirmed plays without a network.
@@ -464,6 +464,7 @@ static void draw(void) {
         fill(focused ? PRIMARY : CONTROL, middle - 280 * unit, y, 560 * unit, 80 * unit);
         draw_text(app.texts[app.choices[i].label], 32 * unit, focused ? BACKGROUND : PRIMARY, middle, y + 18 * unit, 540 * unit, true);
     }
+    draw_text(app.texts[TEXT_NOT_OFFICIAL], 26 * unit, SECONDARY, middle, height - 110 * unit, 1300 * unit, true);
     SDL_RenderPresent(app.renderer);
 }
 
@@ -544,7 +545,7 @@ int main(int argc, char **argv) {
     app.texts = shown->texts;
 
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD) || !TTF_Init()
-        || !SDL_CreateWindowAndRenderer("Minecraft", 1280, 720, SDL_WINDOW_FULLSCREEN, &app.window, &app.renderer)) {
+        || !SDL_CreateWindowAndRenderer("PortableMC", 1280, 720, SDL_WINDOW_FULLSCREEN, &app.window, &app.renderer)) {
         SDL_Log("The window did not open: %s", SDL_GetError());
         return 1;
     }

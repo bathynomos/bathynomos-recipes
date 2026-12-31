@@ -19,6 +19,7 @@ enum text {
     TEXT_SIGN_IN_ACTION,
     TEXT_PLAY_OFFLINE,
     TEXT_QUIT,
+    TEXT_NOT_OFFICIAL,
     TEXTS
 };
 
@@ -33,7 +34,7 @@ struct language {
 // A language that lacks a text does not compile.
 #define LANGUAGE(name, typeface, wait, sign_in, scan, code, downloading, starting, needs_network, \
     not_owned, declined, sign_in_failed, sign_in_again, not_installed, try_again, other_account, sign_in_action, \
-    play_offline, quit) \
+    play_offline, quit, not_official) \
     { name, typeface, { \
         [TEXT_WAIT] = wait, \
         [TEXT_SIGN_IN] = sign_in, \
@@ -52,6 +53,7 @@ struct language {
         [TEXT_SIGN_IN_ACTION] = sign_in_action, \
         [TEXT_PLAY_OFFLINE] = play_offline, \
         [TEXT_QUIT] = quit, \
+        [TEXT_NOT_OFFICIAL] = not_official, \
     } }
 
 // The first is for any other language.
@@ -73,7 +75,8 @@ static const struct language LANGUAGES[] = {
         "Use another account",
         "Sign in",
         "Play offline",
-        "Quit"),
+        "Quit",
+        "Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft."),
     LANGUAGE("fr_fr", "Manrope",
         "Un instant",
         "Se connecter à Microsoft",
@@ -91,7 +94,8 @@ static const struct language LANGUAGES[] = {
         "Utiliser un autre compte",
         "Se connecter",
         "Jouer hors ligne",
-        "Quitter"),
+        "Quitter",
+        "Ceci n’est pas un produit Minecraft officiel. Il n’est ni approuvé par Mojang ou Microsoft, ni associé à eux."),
     LANGUAGE("de_de", "Manrope",
         "Einen Moment",
         "Bei Microsoft anmelden",
@@ -109,7 +113,8 @@ static const struct language LANGUAGES[] = {
         "Anderes Konto verwenden",
         "Anmelden",
         "Offline spielen",
-        "Beenden"),
+        "Beenden",
+        "Kein offizielles Minecraft-Produkt. Nicht von Mojang oder Microsoft genehmigt oder mit ihnen verbunden."),
     LANGUAGE("es_es", "Manrope",
         "Un momento",
         "Iniciar sesión en Microsoft",
@@ -127,7 +132,8 @@ static const struct language LANGUAGES[] = {
         "Usar otra cuenta",
         "Iniciar sesión",
         "Jugar sin conexión",
-        "Salir"),
+        "Salir",
+        "No es un producto oficial de Minecraft. No está aprobado por Mojang o Microsoft ni asociado a ellos."),
     LANGUAGE("it_it", "Manrope",
         "Un momento",
         "Accedi a Microsoft",
@@ -145,7 +151,8 @@ static const struct language LANGUAGES[] = {
         "Usa un altro account",
         "Accedi",
         "Gioca offline",
-        "Esci"),
+        "Esci",
+        "Non è un prodotto ufficiale di Minecraft. Non è approvato da Mojang o Microsoft né associato a loro."),
     LANGUAGE("pt_br", "Manrope",
         "Um momento",
         "Entrar na Microsoft",
@@ -163,7 +170,8 @@ static const struct language LANGUAGES[] = {
         "Usar outra conta",
         "Entrar",
         "Jogar offline",
-        "Sair"),
+        "Sair",
+        "Não é um produto oficial do Minecraft. Não é aprovado pela Mojang ou pela Microsoft nem associado a elas."),
     LANGUAGE("nl_nl", "Manrope",
         "Een moment",
         "Inloggen bij Microsoft",
@@ -181,7 +189,8 @@ static const struct language LANGUAGES[] = {
         "Ander account gebruiken",
         "Inloggen",
         "Offline spelen",
-        "Afsluiten"),
+        "Afsluiten",
+        "Geen officieel Minecraft-product. Niet goedgekeurd door of verbonden met Mojang of Microsoft."),
     LANGUAGE("pl_pl", "Manrope",
         "Chwileczkę",
         "Zaloguj się do Microsoft",
@@ -199,7 +208,8 @@ static const struct language LANGUAGES[] = {
         "Użyj innego konta",
         "Zaloguj się",
         "Graj offline",
-        "Wyjdź"),
+        "Wyjdź",
+        "To nie jest oficjalny produkt Minecraft. Nie jest zatwierdzony przez Mojang ani Microsoft ani z nimi powiązany."),
     LANGUAGE("cs_cz", "Manrope",
         "Okamžik",
         "Přihlášení k Microsoftu",
@@ -217,7 +227,8 @@ static const struct language LANGUAGES[] = {
         "Použít jiný účet",
         "Přihlásit se",
         "Hrát offline",
-        "Ukončit"),
+        "Ukončit",
+        "Toto není oficiální produkt Minecraft. Není schválen společnostmi Mojang ani Microsoft a není s nimi spojen."),
     LANGUAGE("sv_se", "Manrope",
         "Ett ögonblick",
         "Logga in hos Microsoft",
@@ -235,7 +246,8 @@ static const struct language LANGUAGES[] = {
         "Använd ett annat konto",
         "Logga in",
         "Spela offline",
-        "Avsluta"),
+        "Avsluta",
+        "Inte en officiell Minecraft-produkt. Inte godkänd av eller kopplad till Mojang eller Microsoft."),
     LANGUAGE("tr_tr", "Manrope",
         "Bir dakika",
         "Microsoft’ta oturum aç",
@@ -253,7 +265,8 @@ static const struct language LANGUAGES[] = {
         "Başka bir hesap kullan",
         "Oturum aç",
         "Çevrimdışı oyna",
-        "Çık"),
+        "Çık",
+        "Resmî bir Minecraft ürünü değildir. Mojang veya Microsoft tarafından onaylanmamıştır ve onlarla ilişkili değildir."),
     LANGUAGE("ru_ru", "Manrope",
         "Минутку",
         "Вход в Microsoft",
@@ -271,7 +284,8 @@ static const struct language LANGUAGES[] = {
         "Другой аккаунт",
         "Войти",
         "Играть офлайн",
-        "Закрыть"),
+        "Закрыть",
+        "Это не официальный продукт Minecraft. Он не одобрен компаниями Mojang и Microsoft и не связан с ними."),
     LANGUAGE("uk_ua", "Manrope",
         "Хвилинку",
         "Вхід у Microsoft",
@@ -289,7 +303,8 @@ static const struct language LANGUAGES[] = {
         "Інший обліковий запис",
         "Увійти",
         "Грати офлайн",
-        "Вийти"),
+        "Вийти",
+        "Це не офіційний продукт Minecraft. Він не схвалений компаніями Mojang і Microsoft і не пов’язаний з ними."),
     LANGUAGE("ja_jp", "Noto Sans CJK JP",
         "お待ちください",
         "Microsoftにサインイン",
@@ -307,7 +322,8 @@ static const struct language LANGUAGES[] = {
         "別のアカウントを使う",
         "サインイン",
         "オフラインでプレイ",
-        "終了"),
+        "終了",
+        "Minecraftの公式製品ではありません。MojangおよびMicrosoftの承認を受けておらず、両社とは関係ありません。"),
     LANGUAGE("ko_kr", "Noto Sans CJK KR",
         "잠시만요",
         "Microsoft에 로그인",
@@ -325,7 +341,8 @@ static const struct language LANGUAGES[] = {
         "다른 계정 사용",
         "로그인",
         "오프라인으로 플레이",
-        "종료"),
+        "종료",
+        "Minecraft 공식 제품이 아닙니다. Mojang 또는 Microsoft의 승인을 받지 않았으며 이들과 관련이 없습니다."),
     LANGUAGE("zh_cn", "Noto Sans CJK SC",
         "请稍候",
         "登录 Microsoft",
@@ -343,7 +360,8 @@ static const struct language LANGUAGES[] = {
         "使用其他帐户",
         "登录",
         "离线游玩",
-        "退出"),
+        "退出",
+        "非 Minecraft 官方产品。未经 Mojang 或 Microsoft 批准，也与其无关。"),
     LANGUAGE("zh_tw", "Noto Sans CJK TC",
         "請稍候",
         "登入 Microsoft",
@@ -361,5 +379,6 @@ static const struct language LANGUAGES[] = {
         "使用其他帳號",
         "登入",
         "離線遊玩",
-        "結束"),
+        "結束",
+        "非 Minecraft 官方產品。未經 Mojang 或 Microsoft 核准，也與其無關。"),
 };
