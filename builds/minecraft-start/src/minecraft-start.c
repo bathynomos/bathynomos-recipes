@@ -14,73 +14,14 @@
 #include <fontconfig/fontconfig.h>
 #include <qrcodegen.h>
 
+#include "texts.h"
+
 #define MAX_FIELDS 8
 #define MAX_ARGUMENTS 32
 #define MAX_CHOICES 2
 // How long the servers of Microsoft have to confirm an account that this console knows.
 #define CONFIRMATION_MS 10000
 #define SIGN_IN_PAGE "https://www.microsoft.com/link?otc="
-
-enum text {
-    TEXT_WAIT,
-    TEXT_SIGN_IN,
-    TEXT_SCAN,
-    TEXT_CODE,
-    TEXT_DOWNLOADING,
-    TEXT_STARTING,
-    TEXT_NEEDS_NETWORK,
-    TEXT_NOT_OWNED,
-    TEXT_DECLINED,
-    TEXT_SIGN_IN_FAILED,
-    TEXT_SIGN_IN_AGAIN,
-    TEXT_NOT_INSTALLED,
-    TEXT_TRY_AGAIN,
-    TEXT_OTHER_ACCOUNT,
-    TEXT_SIGN_IN_ACTION,
-    TEXT_PLAY_OFFLINE,
-    TEXT_QUIT,
-    TEXTS
-};
-
-static const char *const ENGLISH[TEXTS] = {
-    [TEXT_WAIT] = "One moment",
-    [TEXT_SIGN_IN] = "Sign in to Microsoft",
-    [TEXT_SCAN] = "On your phone, scan this picture, then sign in with the account that has Minecraft.",
-    [TEXT_CODE] = "Or open microsoft.com/link and enter this code:",
-    [TEXT_DOWNLOADING] = "Downloading Minecraft",
-    [TEXT_STARTING] = "Starting Minecraft",
-    [TEXT_NEEDS_NETWORK] = "The first time, Minecraft needs the Internet to sign you in.",
-    [TEXT_NOT_OWNED] = "This account doesn't have Minecraft: Java Edition.",
-    [TEXT_DECLINED] = "The sign-in was refused on your phone.",
-    [TEXT_SIGN_IN_FAILED] = "Microsoft couldn't sign you in. Try again in a moment.",
-    [TEXT_SIGN_IN_AGAIN] = "Microsoft asks you to sign in again.",
-    [TEXT_NOT_INSTALLED] = "Minecraft couldn't be downloaded. Check the network and the free space.",
-    [TEXT_TRY_AGAIN] = "Try again",
-    [TEXT_OTHER_ACCOUNT] = "Use another account",
-    [TEXT_SIGN_IN_ACTION] = "Sign in",
-    [TEXT_PLAY_OFFLINE] = "Play offline",
-    [TEXT_QUIT] = "Quit",
-};
-
-static const char *const FRENCH[TEXTS] = {
-    [TEXT_WAIT] = "Un instant",
-    [TEXT_SIGN_IN] = "Se connecter à Microsoft",
-    [TEXT_SCAN] = "Sur votre téléphone, scannez cette image, puis connectez-vous avec le compte qui a Minecraft.",
-    [TEXT_CODE] = "Ou ouvrez microsoft.com/link et entrez ce code\u00a0:",
-    [TEXT_DOWNLOADING] = "Téléchargement de Minecraft",
-    [TEXT_STARTING] = "Démarrage de Minecraft",
-    [TEXT_NEEDS_NETWORK] = "La première fois, Minecraft a besoin d'Internet pour vous connecter.",
-    [TEXT_NOT_OWNED] = "Ce compte n'a pas Minecraft\u00a0: Java Edition.",
-    [TEXT_DECLINED] = "La connexion a été refusée sur votre téléphone.",
-    [TEXT_SIGN_IN_FAILED] = "Microsoft n'a pas pu vous connecter. Réessayez dans un moment.",
-    [TEXT_SIGN_IN_AGAIN] = "Microsoft vous demande de vous reconnecter.",
-    [TEXT_NOT_INSTALLED] = "Minecraft n'a pas pu être téléchargé. Vérifiez le réseau et l'espace libre.",
-    [TEXT_TRY_AGAIN] = "Réessayer",
-    [TEXT_OTHER_ACCOUNT] = "Utiliser un autre compte",
-    [TEXT_SIGN_IN_ACTION] = "Se connecter",
-    [TEXT_PLAY_OFFLINE] = "Jouer hors ligne",
-    [TEXT_QUIT] = "Quitter",
-};
 
 // What PortableMC is doing.
 enum task {
@@ -377,14 +318,10 @@ static void listen(void) {
     }
 }
 
-static void find_font(const char *language) {
-    char tag[8];
-    SDL_strlcpy(tag, language, sizeof tag);
-    char *region = SDL_strchr(tag, '_');
-    if (region) *region = '-';
-
+static void find_font(const char *typeface) {
     FcPattern *wanted = FcNameParse((const FcChar8 *)"sans-serif:medium");
-    FcPatternAddString(wanted, FC_LANG, (const FcChar8 *)tag);
+    FcValue family = {.type = FcTypeString, .u.s = (const FcChar8 *)typeface};
+    FcPatternAdd(wanted, FC_FAMILY, family, FcFalse);
     FcConfigSubstitute(NULL, wanted, FcMatchPattern);
     FcDefaultSubstitute(wanted);
     FcResult result;
@@ -559,7 +496,11 @@ int main(int argc, char **argv) {
     app.version = argv[1];
     app.arguments = argv + 3;
     app.argument_count = argc - 3;
-    app.texts = SDL_strncmp(language, "fr_", 3) == 0 ? FRENCH : ENGLISH;
+    const struct language *shown = &LANGUAGES[0];
+    for (size_t i = 0; i < SDL_arraysize(LANGUAGES); i++) {
+        if (SDL_strcmp(LANGUAGES[i].name, language) == 0) shown = &LANGUAGES[i];
+    }
+    app.texts = shown->texts;
 
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD) || !TTF_Init()
         || !SDL_CreateWindowAndRenderer("Minecraft", 1280, 720, SDL_WINDOW_FULLSCREEN, &app.window, &app.renderer)) {
@@ -567,7 +508,7 @@ int main(int argc, char **argv) {
         return 1;
     }
     SDL_SetRenderVSync(app.renderer, 1);
-    find_font(app.texts == FRENCH ? language : "en");
+    find_font(shown->typeface);
 
     char *program;
     SDL_asprintf(&program, "%sportablemc/portablemc", SDL_GetBasePath());
