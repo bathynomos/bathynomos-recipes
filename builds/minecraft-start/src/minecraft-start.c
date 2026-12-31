@@ -19,8 +19,11 @@
 #define MAX_FIELDS 8
 #define MAX_ARGUMENTS 32
 #define MAX_CHOICES 2
-// How long the servers of Microsoft have to confirm an account that this console knows.
-#define CONFIRMATION_MS 10000
+// How long PortableMC may say nothing: while it works, while it waits for one answer of
+// Microsoft, and for the several answers that renew a session.
+#define WORK_MS 30000
+#define ANSWER_MS 5000
+#define RENEWAL_MS 10000
 #define SIGN_IN_PAGE "https://www.microsoft.com/link?otc="
 
 // What PortableMC is doing.
@@ -62,7 +65,8 @@ static struct {
 
     enum task task;
     SDL_Process *process;
-    Uint64 started;
+    Uint64 heard;
+    Uint64 patience;
     char *line;
     size_t line_length;
     size_t line_capacity;
@@ -72,7 +76,6 @@ static struct {
     char name[64];
     char uuid[64];
     char previous_uuid[64];
-    bool confirmed;
     bool launched;
     int game_status;
 
@@ -115,15 +118,15 @@ static void show_problem(enum text message, enum text label, enum action action)
 }
 
 // Runs PortableMC. The arguments end with NULL.
-static void run(enum task task, const char *const *arguments) {
+static void run(enum task task, Uint64 patience, const char *const *arguments) {
     const char *command[MAX_ARGUMENTS + 1] = {app.program, "--output", "machine"};
     int count = 3;
     while (*arguments && count < MAX_ARGUMENTS) command[count++] = *arguments++;
 
     app.task = task;
-    app.started = SDL_GetTicks();
+    app.heard = SDL_GetTicks();
+    app.patience = patience;
     app.error[0] = '\0';
-    app.confirmed = false;
     app.line_length = 0;
     app.process = SDL_CreateProcess(command, true);
     if (!app.process) {
@@ -136,17 +139,17 @@ static void run(enum task task, const char *const *arguments) {
 static void find_account(void) {
     show(TEXT_WAIT);
     app.name[0] = app.uuid[0] = '\0';
-    run(TASK_FIND_ACCOUNT, (const char *const[]){"auth", "list", NULL});
+    run(TASK_FIND_ACCOUNT, WORK_MS, (const char *const[]){"auth", "list", NULL});
 }
 
 static void sign_in(void) {
     show(TEXT_WAIT);
     SDL_strlcpy(app.previous_uuid, app.uuid, sizeof app.previous_uuid);
-    run(TASK_SIGN_IN, (const char *const[]){"auth", "login", "--no-browser", NULL});
+    run(TASK_SIGN_IN, ANSWER_MS, (const char *const[]){"auth", "login", "--no-browser", NULL});
 }
 
 static void forget(enum task task, const char *uuid) {
-    run(task, (const char *const[]){"auth", "forget", uuid, NULL});
+    run(task, WORK_MS, (const char *const[]){"auth", "forget", uuid, NULL});
 }
 
 static void play(bool online) {
@@ -162,7 +165,7 @@ static void play(bool online) {
     for (int i = 0; i < app.argument_count && count < MAX_ARGUMENTS - 1; i++) arguments[count++] = app.arguments[i];
     arguments[count] = NULL;
     show(online ? TEXT_WAIT : TEXT_STARTING);
-    run(online ? TASK_PLAY : TASK_PLAY_OFFLINE, arguments);
+    run(online ? TASK_PLAY : TASK_PLAY_OFFLINE, online ? ANSWER_MS : WORK_MS, arguments);
 }
 
 static void act(enum action action) {
@@ -184,6 +187,7 @@ static void read_line(char *line) {
         if (line) *line++ = '\0';
     }
     const char *event = fields[0];
+    app.heard = SDL_GetTicks();
 
     if (SDL_strncmp(event, "error_", 6) == 0) {
         if (!app.error[0]) SDL_strlcpy(app.error, event, sizeof app.error);
@@ -205,10 +209,9 @@ static void read_line(char *line) {
     } else if (SDL_strcmp(event, "auth_account_authenticated") == 0 && count > 2) {
         SDL_strlcpy(app.uuid, fields[1], sizeof app.uuid);
     } else if (SDL_strcmp(event, "auth_account_refresh_token") == 0) {
-        // Several more questions to Microsoft.
-        app.started = SDL_GetTicks();
+        app.patience = RENEWAL_MS;
     } else if (SDL_strcmp(event, "auth_account_refreshed") == 0) {
-        app.confirmed = true;
+        app.patience = WORK_MS;
         show(TEXT_STARTING);
     } else if (SDL_strcmp(event, "download") == 0 && count > 2) {
         const char *total = SDL_strchr(fields[2], '/');
@@ -233,13 +236,14 @@ static void play_ended(void) {
     if (app.launched) {
         app.status = app.game_status;
         app.quit = true;
-    } else if (app.task == TASK_PLAY && !app.confirmed) {
+    } else if (app.task == TASK_PLAY) {
         if (failed_with("error_auth_does_not_own_game")) forget(TASK_FORGET, app.uuid);
         else if (failed_with("error_auth_unknown") || failed_with("error_auth_outdated_token")) {
             show(TEXT_SIGN_IN_AGAIN);
             offer(TEXT_SIGN_IN_ACTION, ACTION_SIGN_IN);
             offer(TEXT_PLAY_OFFLINE, ACTION_PLAY_OFFLINE);
         } else {
+            // What is already on the console needs no network.
             play(false);
         }
     } else {
@@ -313,7 +317,7 @@ static void listen(void) {
     int exit_code;
     if (SDL_GetIOStatus(output) != SDL_IO_STATUS_NOT_READY && SDL_WaitProcess(app.process, false, &exit_code)) {
         task_ended(exit_code);
-    } else if (app.task == TASK_PLAY && !app.confirmed && SDL_GetTicks() - app.started > CONFIRMATION_MS) {
+    } else if (!app.launched && !app.code[0] && SDL_GetTicks() - app.heard > app.patience) {
         SDL_KillProcess(app.process, true);
     }
 }
