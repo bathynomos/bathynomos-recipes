@@ -16,6 +16,7 @@ exec = [
     "{program}/portablemc-screens", "fabric:26.4.1:0.20.1", "{language}",
     "--jvm", "{program}/jre/bin/java",
     "--jvm-arg=-Dfabric.addMods={program}/mods",
+    "--jvm-arg=-XX:ErrorFile={home}/.minecraft/logs/java-crash-%p.log",
 ]
 
 [[download]]
@@ -47,9 +48,10 @@ root = "jdk-25.0.5.1+2-jre"
 into = "jre"
 from = "Eclipse Adoptium"
 licence = "GPL-2.0-only WITH Classpath-exception-2.0"
-sources = "https://github.com/adoptium/temurin-build"
+sources = "https://github.com/adoptium/jdk25u/tree/jdk-25.0.5.1%2B2"
 
-# The game alone has no controller support. Controlify adds it, and needs the two others.
+# The game alone has no controller support. Controlify adds it, and needs the two others. Its
+# settings, in home/, answer beforehand what it asks about Steam at the first start.
 [[download]]
 url = "https://cdn.modrinth.com/data/DOUdJVEm/versions/1u3hz6Zk/controlify-4.1.0%2Bmc26.4-universal.jar"
 size = 7565282
@@ -88,9 +90,16 @@ PMC_MAIN_DIR = "{home}/.local/share/portablemc"
 PMC_MSA_DB_FILE = "{home}/.local/share/portablemc/accounts.json"
 PMC_MC_DIR = "{home}/.minecraft"
 
-# The account and the files of the game. The worlds are in .minecraft.
+# The files of the game, and all that holds a secret of the account: its session, the key that
+# signs its messages, and the report of a crash of Java. The worlds are in .minecraft.
 [saves]
-local = ["home/.local/share/portablemc", "home/.minecraft/.fabric", "home/.minecraft/logs"]
+local = [
+    "home/.local/share/portablemc",
+    "home/.minecraft/.fabric",
+    "home/.minecraft/downloads",
+    "home/.minecraft/logs",
+    "home/.minecraft/profilekeys",
+]
 
 [settings.language]
 other = "en_us"

@@ -1,5 +1,4 @@
 fullscreen:true
-lang:en_us
 narrator:0
 onboardAccessibility:false
 tutorialStep:none
