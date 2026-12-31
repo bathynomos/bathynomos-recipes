@@ -43,7 +43,7 @@ recipes/example-quest/
 
 ## Build a program
 
-A build of our own is a directory of `builds/`: `build.sh`, `NOTICE.md` and `patches/`. A change is offered to the project first.
+A build of our own is a directory of `builds/`: `build.sh`, `NOTICE.md` and `patches/`. A change is offered to the project first. A program that no project has, such as the screens before a game whose launcher needs a mouse, is written here, in `src/`.
 
 ```sh
 builds/run.sh <program>           # needs docker; writes dist/<program>.tar.zst and its sources
