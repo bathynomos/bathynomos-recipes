@@ -6,6 +6,7 @@
 //
 // LANGUAGE is one of the game, such as fr_fr. PortableMC is beside this program.
 // An account that Microsoft confirmed on this console plays without a network.
+// PMC_MC_DIR and PMC_MSA_DB_FILE, of PortableMC, have to be set.
 
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
@@ -86,7 +87,10 @@ enum task {
     TASK_NONE,
     TASK_FIND_ACCOUNT,
     TASK_SIGN_IN,
+    // The account that Microsoft refuses.
     TASK_FORGET,
+    // The account that another one took the place of.
+    TASK_REPLACE,
     TASK_PLAY,
     TASK_PLAY_OFFLINE,
 };
@@ -121,11 +125,12 @@ static struct {
     char *line;
     size_t line_length;
     size_t line_capacity;
-    // The first word of the first error of the task.
+    // The first word of the first error of the task, or "failed" without a word.
     char error[64];
 
     char name[64];
     char uuid[64];
+    char previous_uuid[64];
     bool confirmed;
     bool launched;
     int game_status;
@@ -195,11 +200,12 @@ static void find_account(void) {
 
 static void sign_in(void) {
     show(TEXT_WAIT);
+    SDL_strlcpy(app.previous_uuid, app.uuid, sizeof app.previous_uuid);
     run(TASK_SIGN_IN, (const char *const[]){"auth", "login", "--no-browser", NULL});
 }
 
-static void forget_account(void) {
-    run(TASK_FORGET, (const char *const[]){"auth", "forget", app.uuid, NULL});
+static void forget(enum task task, const char *uuid) {
+    run(task, (const char *const[]){"auth", "forget", uuid, NULL});
 }
 
 static void play(bool online) {
@@ -255,6 +261,11 @@ static void read_line(char *line) {
         show(TEXT_SIGN_IN);
         SDL_strlcpy(app.code, fields[2], sizeof app.code);
         offer(TEXT_QUIT, ACTION_QUIT);
+    } else if (SDL_strcmp(event, "auth_account_authenticated") == 0 && count > 2) {
+        SDL_strlcpy(app.uuid, fields[1], sizeof app.uuid);
+    } else if (SDL_strcmp(event, "auth_account_refresh_token") == 0) {
+        // Several more questions to Microsoft.
+        app.started = SDL_GetTicks();
     } else if (SDL_strcmp(event, "auth_account_refreshed") == 0) {
         app.confirmed = true;
         show(TEXT_STARTING);
@@ -282,7 +293,7 @@ static void play_ended(void) {
         app.status = app.game_status;
         app.quit = true;
     } else if (app.task == TASK_PLAY && !app.confirmed) {
-        if (failed_with("error_auth_does_not_own_game")) forget_account();
+        if (failed_with("error_auth_does_not_own_game")) forget(TASK_FORGET, app.uuid);
         else if (failed_with("error_auth_unknown") || failed_with("error_auth_outdated_token")) {
             show(TEXT_SIGN_IN_AGAIN);
             offer(TEXT_SIGN_IN_ACTION, ACTION_SIGN_IN);
@@ -295,8 +306,23 @@ static void play_ended(void) {
     }
 }
 
+static void find_account_ended(void) {
+    if (app.error[0]) {
+        // Without a list that can be read, the player signs in again.
+        if (failed_with("error_msa_database_corrupted")) SDL_RemovePath(SDL_getenv("PMC_MSA_DB_FILE"));
+        app.uuid[0] = '\0';
+        show_problem(TEXT_SIGN_IN_AGAIN, TEXT_SIGN_IN_ACTION, ACTION_SIGN_IN);
+    } else if (app.uuid[0]) {
+        play(true);
+    } else {
+        sign_in();
+    }
+}
+
 static void sign_in_ended(void) {
-    if (!app.error[0]) find_account();
+    bool replaced = app.previous_uuid[0] && SDL_strcmp(app.previous_uuid, app.uuid) != 0;
+    if (!app.error[0] && replaced) forget(TASK_REPLACE, app.previous_uuid);
+    else if (!app.error[0]) find_account();
     else if (failed_with("error_auth_timed_out")) sign_in();
     else if (failed_with("error_auth_declined")) show_problem(TEXT_DECLINED, TEXT_TRY_AGAIN, ACTION_SIGN_IN);
     else if (failed_with("error_auth_does_not_own_game")) show_problem(TEXT_NOT_OWNED, TEXT_OTHER_ACCOUNT, ACTION_SIGN_IN);
@@ -304,18 +330,20 @@ static void sign_in_ended(void) {
     else show_problem(TEXT_SIGN_IN_FAILED, TEXT_TRY_AGAIN, ACTION_SIGN_IN);
 }
 
-static void task_ended(void) {
+static void task_ended(int exit_code) {
     enum task task = app.task;
+    if (exit_code != 0 && !app.error[0]) SDL_strlcpy(app.error, "failed", sizeof app.error);
     SDL_DestroyProcess(app.process);
     app.process = NULL;
     switch (task) {
     case TASK_NONE: break;
-    case TASK_FIND_ACCOUNT:
-        if (app.uuid[0]) play(true);
-        else sign_in();
-        break;
+    case TASK_FIND_ACCOUNT: find_account_ended(); break;
     case TASK_SIGN_IN: sign_in_ended(); break;
-    case TASK_FORGET: show_problem(TEXT_NOT_OWNED, TEXT_OTHER_ACCOUNT, ACTION_SIGN_IN); break;
+    case TASK_REPLACE: find_account(); break;
+    case TASK_FORGET:
+        app.uuid[0] = '\0';
+        show_problem(TEXT_NOT_OWNED, TEXT_OTHER_ACCOUNT, ACTION_SIGN_IN);
+        break;
     case TASK_PLAY:
     case TASK_PLAY_OFFLINE: play_ended(); break;
     }
@@ -341,8 +369,9 @@ static void listen(void) {
             read_line(app.line);
         }
     }
-    if (SDL_GetIOStatus(output) != SDL_IO_STATUS_NOT_READY && SDL_WaitProcess(app.process, false, NULL)) {
-        task_ended();
+    int exit_code;
+    if (SDL_GetIOStatus(output) != SDL_IO_STATUS_NOT_READY && SDL_WaitProcess(app.process, false, &exit_code)) {
+        task_ended(exit_code);
     } else if (app.task == TASK_PLAY && !app.confirmed && SDL_GetTicks() - app.started > CONFIRMATION_MS) {
         SDL_KillProcess(app.process, true);
     }
