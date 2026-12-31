@@ -6,7 +6,12 @@
 //
 // LANGUAGE is one of the game, such as fr_fr. PortableMC is beside this program.
 // An account that Microsoft confirmed on this console plays without a network.
-// PMC_MC_DIR and PMC_MSA_DB_FILE, of PortableMC, have to be set.
+// PMC_MAIN_DIR, PMC_MC_DIR and PMC_MSA_DB_FILE, of PortableMC, have to be set.
+
+#define _XOPEN_SOURCE 700
+#include <ftw.h>
+#include <stdio.h>
+#include <unistd.h>
 
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
@@ -20,10 +25,12 @@
 #define MAX_ARGUMENTS 32
 #define MAX_CHOICES 2
 // How long PortableMC may say nothing: while it works, while it waits for one answer of
-// Microsoft, and for the several answers that renew a session.
+// Microsoft, for the several answers that renew a session, and for the player who signs in,
+// whose code lasts fifteen minutes.
 #define WORK_MS 30000
 #define ANSWER_MS 5000
 #define RENEWAL_MS 10000
+#define CODE_MS (16 * 60 * 1000)
 #define SIGN_IN_PAGE "https://www.microsoft.com/link?otc="
 
 // What PortableMC is doing.
@@ -55,6 +62,9 @@ static struct {
     const char *const *texts;
     const char *program;
     const char *version;
+    // Exists once this version is whole on the console.
+    char *installed_mark;
+    char *libraries;
     char **arguments;
     int argument_count;
 
@@ -76,6 +86,7 @@ static struct {
     char name[64];
     char uuid[64];
     char previous_uuid[64];
+    bool installed;
     bool launched;
     int game_status;
 
@@ -152,6 +163,26 @@ static void forget(enum task task, const char *uuid) {
     run(task, WORK_MS, (const char *const[]){"auth", "forget", uuid, NULL});
 }
 
+static int remove_entry(const char *path, const struct stat *status, int type, struct FTW *place) {
+    (void)status, (void)type, (void)place;
+    return remove(path);
+}
+
+// PortableMC cannot tell a library of Fabric that was cut from a whole one: those of a
+// download that did not end are fetched again. It checks everything else by itself.
+static void prepare_download(void) {
+    if (SDL_GetPathInfo(app.libraries, NULL) && nftw(app.libraries, remove_entry, 16, FTW_DEPTH | FTW_PHYS) != 0) {
+        SDL_Log("%s was not emptied", app.libraries);
+    }
+}
+
+static void set_installed(void) {
+    if (app.installed) return;
+    sync();
+    app.installed = SDL_SaveFile(app.installed_mark, "", 0);
+    if (!app.installed) SDL_Log("%s was not written: %s", app.installed_mark, SDL_GetError());
+}
+
 static void play(bool online) {
     const char *arguments[MAX_ARGUMENTS] = {"start", app.version, "--uuid", app.uuid};
     int count = 4;
@@ -160,8 +191,9 @@ static void play(bool online) {
     } else {
         arguments[count++] = "--username";
         arguments[count++] = app.name;
-        arguments[count++] = "--fetch-exclude-all";
     }
+    if (app.installed) arguments[count++] = "--fetch-exclude-all";
+    else prepare_download();
     for (int i = 0; i < app.argument_count && count < MAX_ARGUMENTS - 1; i++) arguments[count++] = app.arguments[i];
     arguments[count] = NULL;
     show(online ? TEXT_WAIT : TEXT_STARTING);
@@ -206,6 +238,7 @@ static void read_line(char *line) {
         show(TEXT_SIGN_IN);
         SDL_strlcpy(app.code, fields[2], sizeof app.code);
         offer(TEXT_QUIT, ACTION_QUIT);
+        app.patience = CODE_MS;
     } else if (SDL_strcmp(event, "auth_account_authenticated") == 0 && count > 2) {
         SDL_strlcpy(app.uuid, fields[1], sizeof app.uuid);
     } else if (SDL_strcmp(event, "auth_account_refresh_token") == 0) {
@@ -223,6 +256,7 @@ static void read_line(char *line) {
         show(TEXT_STARTING);
     } else if (SDL_strcmp(event, "launched") == 0) {
         app.launched = true;
+        set_installed();
     } else if (SDL_strcmp(event, "terminated") == 0 && count > 1) {
         app.game_status = SDL_atoi(fields[1]);
     }
@@ -241,10 +275,12 @@ static void play_ended(void) {
         else if (failed_with("error_auth_unknown") || failed_with("error_auth_outdated_token")) {
             show(TEXT_SIGN_IN_AGAIN);
             offer(TEXT_SIGN_IN_ACTION, ACTION_SIGN_IN);
-            offer(TEXT_PLAY_OFFLINE, ACTION_PLAY_OFFLINE);
-        } else {
-            // What is already on the console needs no network.
+            if (app.installed) offer(TEXT_PLAY_OFFLINE, ACTION_PLAY_OFFLINE);
+            else offer(TEXT_QUIT, ACTION_QUIT);
+        } else if (app.installed) {
             play(false);
+        } else {
+            show_problem(TEXT_NOT_INSTALLED, TEXT_TRY_AGAIN, ACTION_BEGIN);
         }
     } else {
         show_problem(TEXT_NOT_INSTALLED, TEXT_TRY_AGAIN, ACTION_BEGIN);
@@ -271,7 +307,7 @@ static void sign_in_ended(void) {
     else if (failed_with("error_auth_timed_out")) sign_in();
     else if (failed_with("error_auth_declined")) show_problem(TEXT_DECLINED, TEXT_TRY_AGAIN, ACTION_SIGN_IN);
     else if (failed_with("error_auth_does_not_own_game")) show_problem(TEXT_NOT_OWNED, TEXT_OTHER_ACCOUNT, ACTION_SIGN_IN);
-    else if (failed_with("error_reqwest")) show_problem(TEXT_NEEDS_NETWORK, TEXT_TRY_AGAIN, ACTION_SIGN_IN);
+    else if (failed_with("error_reqwest") || failed_with("silence")) show_problem(TEXT_NEEDS_NETWORK, TEXT_TRY_AGAIN, ACTION_SIGN_IN);
     else show_problem(TEXT_SIGN_IN_FAILED, TEXT_TRY_AGAIN, ACTION_SIGN_IN);
 }
 
@@ -317,7 +353,8 @@ static void listen(void) {
     int exit_code;
     if (SDL_GetIOStatus(output) != SDL_IO_STATUS_NOT_READY && SDL_WaitProcess(app.process, false, &exit_code)) {
         task_ended(exit_code);
-    } else if (!app.launched && !app.code[0] && SDL_GetTicks() - app.heard > app.patience) {
+    } else if (!app.launched && SDL_GetTicks() - app.heard > app.patience) {
+        SDL_strlcpy(app.error, "silence", sizeof app.error);
         SDL_KillProcess(app.process, true);
     }
 }
@@ -520,6 +557,10 @@ int main(int argc, char **argv) {
     char *options;
     SDL_asprintf(&options, "%s/options.txt", SDL_getenv("PMC_MC_DIR"));
     set_language(options, language);
+    const char *game = SDL_getenv("PMC_MAIN_DIR");
+    SDL_asprintf(&app.installed_mark, "%s/installed-%s", game, app.version);
+    SDL_asprintf(&app.libraries, "%s/libraries", game);
+    app.installed = SDL_GetPathInfo(app.installed_mark, NULL);
 
     find_account();
     while (!app.quit) {
