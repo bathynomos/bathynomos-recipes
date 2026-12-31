@@ -1,0 +1,112 @@
+format = 1
+id = "portablemc"
+revision = 1
+type = "game"
+title = "PortableMC, a launcher for Minecraft"
+version = "26.4.1"
+network = true
+licence = "GPL-3.0-or-later AND MIT AND Zlib"
+sources = "https://github.com/bathynomos/bathynomos-recipes/releases/tag/portablemc-screens-1.0-1"
+build = "modified"
+builder = "Community recipes"
+
+# Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.
+# The first start signs the player in with Microsoft, then downloads the game from Mojang.
+exec = [
+    "{program}/portablemc-screens", "fabric:26.4.1:0.20.1", "{language}",
+    "--jvm", "{program}/jre/bin/java",
+    "--jvm-arg=-Dfabric.addMods={program}/mods",
+]
+
+[[download]]
+url = "https://github.com/bathynomos/bathynomos-recipes/releases/download/portablemc-screens-1.0-1/portablemc-screens.tar.zst"
+size = 1562965
+sha256 = "e1c63b2b1430881329943f86bd94bdfac43278b61ebf5fbadb8e90c1c6efe4f6"
+kind = "tar"
+unpacked = 20000000
+
+[[download]]
+url = "https://github.com/theorzr/portablemc/releases/download/v5.0.6/portablemc-5.0.6-linux-x86_64-gnu.tar.gz"
+size = 3873145
+sha256 = "9b55d0d75b4e5a30d697109869a301009c5927883d34746ce212605e8a61ecad"
+kind = "tar"
+unpacked = 20000000
+root = "portablemc-5.0.6-linux-x86_64-gnu"
+into = "portablemc"
+from = "PortableMC"
+licence = "Apache-2.0"
+sources = "https://github.com/theorzr/portablemc/tree/v5.0.6"
+
+[[download]]
+url = "https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5.1%2B2/OpenJDK25U-jre_x64_linux_hotspot_25.0.5.1_2.tar.gz"
+size = 61751939
+sha256 = "2edef9e4f81ec5ee426d023336d4cfbd7b4644e99884e7a73a6a867b70b17acf"
+kind = "tar"
+unpacked = 220000000
+root = "jdk-25.0.5.1+2-jre"
+into = "jre"
+from = "Eclipse Adoptium"
+licence = "GPL-2.0-only WITH Classpath-exception-2.0"
+sources = "https://github.com/adoptium/temurin-build"
+
+# The game alone has no controller support. Controlify adds it, and needs the two others.
+[[download]]
+url = "https://cdn.modrinth.com/data/DOUdJVEm/versions/1u3hz6Zk/controlify-4.1.0%2Bmc26.4-universal.jar"
+size = 7565282
+sha256 = "e9c2b2bd9367f9e46f497adf139331bf7a3cfb958c0fff4bbe51c5c877ea4e1c"
+kind = "file"
+name = "controlify.jar"
+into = "mods"
+from = "isXander"
+licence = "LGPL-3.0-or-later"
+sources = "https://github.com/isXander/Controlify"
+
+[[download]]
+url = "https://cdn.modrinth.com/data/1eAoo2KR/versions/f3Fh91cl/yet_another_config_lib_v3-3.9.12%2B26.4-fabric.jar"
+size = 1127546
+sha256 = "d7e29f1f9608f2d2a3c40e95e98e921d12d03959c77850f78da8f4255506b461"
+kind = "file"
+name = "yet-another-config-lib.jar"
+into = "mods"
+from = "isXander"
+licence = "LGPL-3.0-or-later"
+sources = "https://github.com/isXander/YetAnotherConfigLib"
+
+[[download]]
+url = "https://cdn.modrinth.com/data/P7dR8mSH/versions/PBs6hru1/fabric-api-0.170.1%2B26.4.1.jar"
+size = 1846734
+sha256 = "f12968c58ba86ada3840f3cab59db7e695974498b7aa85f7b8c759201a1f977b"
+kind = "file"
+name = "fabric-api.jar"
+into = "mods"
+from = "FabricMC"
+licence = "Apache-2.0"
+sources = "https://github.com/FabricMC/fabric-api"
+
+[environment]
+PMC_MAIN_DIR = "{home}/.local/share/portablemc"
+PMC_MSA_DB_FILE = "{home}/.local/share/portablemc/accounts.json"
+PMC_MC_DIR = "{home}/.minecraft"
+
+# The account and the files of the game. The worlds are in .minecraft.
+[saves]
+local = ["home/.local/share/portablemc", "home/.minecraft/.fabric", "home/.minecraft/logs"]
+
+[settings.language]
+other = "en_us"
+fr = "fr_fr"
+de = "de_de"
+es = "es_es"
+it = "it_it"
+pt = "pt_br"
+nl = "nl_nl"
+pl = "pl_pl"
+cs = "cs_cz"
+sv = "sv_se"
+tr = "tr_tr"
+ru = "ru_ru"
+uk = "uk_ua"
+ja = "ja_jp"
+ko = "ko_kr"
+"zh-CN" = "zh_cn"
+"zh-TW" = "zh_tw"
