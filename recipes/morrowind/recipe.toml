@@ -1,6 +1,6 @@
 format = 1
 id = "morrowind"
-revision = 3
+revision = 4
 type = "game"
 title = "The Elder Scrolls III: Morrowind"
 version = "0.51.0"
@@ -8,6 +8,7 @@ network = false
 licence = "GPL-3.0-or-later"
 sources = "https://gitlab.com/OpenMW/openmw/-/tree/openmw-0.51.0"
 build = "official"
+processors = ["x86_64"]
 
 exec = ["{program}/openmw.x86_64"]
 

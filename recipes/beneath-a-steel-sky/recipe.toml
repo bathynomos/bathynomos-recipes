@@ -1,6 +1,6 @@
 format = 1
 id = "beneath-a-steel-sky"
-revision = 5
+revision = 6
 type = "game"
 title = "Beneath a Steel Sky"
 version = "1.2"
@@ -9,6 +9,7 @@ licence = "GPL-3.0-or-later AND LGPL-2.1-or-later AND OFL-1.1 AND BSD-3-Clause A
 sources = "https://github.com/bathynomos/bathynomos-recipes/releases/tag/scummvm-2026.4.0-3"
 build = "modified"
 builder = "Community recipes"
+processors = ["x86_64"]
 
 # The game's archive has an earlier sky.cpt, which would come first in the game's directory:
 # the settings name the program's data as that directory, and this adds the game's files.

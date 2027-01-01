@@ -1,6 +1,6 @@
 format = 1
 id = "moonlight"
-revision = 4
+revision = 5
 type = "app"
 title = "Moonlight"
 version = "6.2.0"
@@ -9,6 +9,7 @@ licence = "GPL-3.0-only AND Apache-2.0 AND CC-BY-SA-3.0 AND Bitstream-Vera"
 sources = "https://github.com/bathynomos/bathynomos-recipes/releases/tag/moonlight-6.2.0-1"
 build = "modified"
 builder = "Community recipes"
+processors = ["x86_64"]
 
 exec = ["{program}/moonlight"]
 

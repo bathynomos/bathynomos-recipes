@@ -1,6 +1,6 @@
 format = 1
 id = "diablo"
-revision = 1
+revision = 2
 type = "game"
 title = "Diablo"
 version = "1.5.5"
@@ -8,6 +8,7 @@ network = false
 licence = "SUL-1.0"
 sources = "https://github.com/diasurgical/devilutionX/tree/1.5.5"
 build = "official"
+processors = ["x86_64"]
 
 exec = ["{program}/AppRun"]
 
