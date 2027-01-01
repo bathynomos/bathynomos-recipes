@@ -1,6 +1,6 @@
 format = 1
 id = "portablemc"
-revision = 1
+revision = 2
 type = "game"
 title = "PortableMC, a launcher for Minecraft"
 version = "26.4.1"
@@ -9,6 +9,7 @@ licence = "GPL-3.0-or-later AND MIT AND Zlib"
 sources = "https://github.com/bathynomos/bathynomos-recipes/releases/tag/portablemc-screens-1.0-1"
 build = "modified"
 builder = "Community recipes"
+processors = ["x86_64"]
 
 # Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.
 # The first start signs the player in with Microsoft, then downloads the game from Mojang.

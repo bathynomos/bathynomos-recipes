@@ -1,6 +1,6 @@
 format = 1
 id = "heroes-2"
-revision = 5
+revision = 6
 type = "game"
 title = "Heroes of Might and Magic II"
 version = "1.1.18"
@@ -9,6 +9,7 @@ licence = "GPL-3.0-or-later AND CC-BY-SA-4.0 AND LicenseRef-GeneralUser-GS"
 sources = "https://github.com/bathynomos/bathynomos-recipes/releases/tag/heroes-2-1.1.18-2"
 build = "modified"
 builder = "Community recipes"
+processors = ["x86_64"]
 
 exec = ["{program}/bathynomos-start", "{language}"]
 

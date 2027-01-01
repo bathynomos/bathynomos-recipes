@@ -3,7 +3,7 @@
 # It is built once from the commit of BathynomOS named here.
 set -eu
 
-revision=ec29c98fbfd29f1326d5a9f459b867e7c0e6873b
+revision=f3607b5b3e277fa261e2446f4031d7fce873b3d4
 
 root=${XDG_CACHE_HOME:-$HOME/.cache}/bathynomos-recipe/$revision
 if [ ! -x "$root/bin/bathynomos-recipe" ]; then

@@ -1,6 +1,6 @@
 format = 1
 id = "freedoom-1"
-revision = 5
+revision = 6
 type = "game"
 title = "Freedoom: Phase 1"
 version = "0.13.0"
@@ -9,6 +9,7 @@ licence = "GPL-3.0-or-later AND CC-BY-3.0 AND CC-BY-SA-3.0 AND CC-BY-SA-4.0 AND 
 sources = "https://github.com/bathynomos/bathynomos-recipes/releases/tag/woof-16.0.0-1"
 build = "modified"
 builder = "Community recipes"
+processors = ["x86_64"]
 
 exec = ["{program}/woof", "-iwad", "{program}/freedoom/freedoom1.wad"]
 
